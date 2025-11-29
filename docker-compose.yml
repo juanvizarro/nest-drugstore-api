@@ -1,0 +1,32 @@
+version: '3.9'
+services:
+  api:
+    container_name: drugstore-api
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    ports:
+      - '3000:3000'
+    env_file:
+      - .env
+    volumes:
+      - .:/usr/src/app
+      - /usr/src/app/node_modules # <- esto evita que node_modules del host se monte
+    depends_on:
+      - mysql
+    command: npm run start:dev
+
+  mysql:
+    image: mysql:8
+    container_name: mysql
+    ports:
+      - '3306:3306'
+    environment:
+      - MYSQL_ROOT_PASSWORD=secret
+      - MYSQL_DATABASE=drugstore
+      - CHOKIDAR_USEPOLLING=true
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+volumes:
+  mysql_data:
